@@ -13,6 +13,7 @@ Real specifications for Helvilette Othela (`HIP-0001`) gave the need for these a
 - Add booleans (`true`, `false`), equality (`==`, `!=`), and logical operators (`&&`, `||`, `!`) to the vocabulary (issue #3).
 - Add `const`, `set(...)`, maps, `for_each`, `each`, `all(...)`, and `any(...)` for multi-node protocols (issue #4).
 - Warn when a `step` occurs 0 times across all examined states, and add the prefix `Invariant_` when an invariant sentence starts with a digit (issue #5).
+- Add the command `edda version`.
   Goal: `edda check` verifies a multi-node specification without duplicated node steps, warns on steps that occur 0 times, and accepts invariant sentences that start with a digit.
 
 ## Phase 1: Distribution (v0.2.0)

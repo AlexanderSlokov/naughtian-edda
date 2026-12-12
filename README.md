@@ -44,6 +44,7 @@ invariant "the count is not more than 2" {
 |---|---|
 | `edda check counter.hcl` | Do the static checks, run TLC, and show the result. |
 | `edda emit counter.hcl` | Write `counter.tla` and `counter.cfg` next to `counter.hcl`. |
+| `edda version` | Show the Edda version. |
 
 If TLC finds a failure, Edda shows the steps to the failure:
 

@@ -7,6 +7,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Command `edda version` to show the release version or git commit of the binary.
 - Booleans (`true`, `false`), equality (`==`, `!=`), and logical operators (`&&`, `||`, `!`) in the vocabulary (issue #3). Edda adds parentheses only where TLA+ operator precedence differs from HCL.
 - Multi-node vocabulary: `const` blocks, `set(...)`, maps (`{ for n in S : n => e }`, `{ k = v }`), map lookup (`m[k]`), indexed `after` updates (`m[k] = e`), `for_each`/`each` in `step` blocks, and `all([for n in S : e])` / `any([for n in S : e])` quantifiers (issue #4).
 - `WARNING:` output in `edda check` when a `step` occurs 0 times across all examined states, from TLC `-coverage` action statistics (issue #5).
