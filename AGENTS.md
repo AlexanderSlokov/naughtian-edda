@@ -12,6 +12,7 @@
 ## Design rules
 
 - Edda is a translator. It does not change the default behavior of TLC. Do not add TLC options that stop or change a check, for example `-deadlock`. Refer to [ADR-0001](docs/explanation/adr/0001-edda-keeps-tlc-behavior.md).
+- Keep Edda syntax and generated names explicit. A reader must understand each keyword, expression, and generated name at once, without a guess. Do not use short forms such as `Inv_`; write `Invariant_`. Refer to [PROPOSAL.md](docs/explanation/PROPOSAL.md) section 4.7.
 
 ## Documentation flow
 
