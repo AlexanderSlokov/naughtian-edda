@@ -24,7 +24,7 @@ image-load: image
 	docker images $(IMAGE_NAME)
 
 # Run smoke tests against the loaded distroless image.
-image-test:
+image-test: image-load
 	@TAG=$$(nix eval --raw .#image.imageTag); \
 	IMG="$(IMAGE_NAME):$$TAG"; \
 	echo "Testing $$IMG ..."; \

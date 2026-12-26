@@ -49,7 +49,6 @@
             pname = "edda";
             inherit version;
             src = ./.;
-            subPackages = [ "cmd/edda" ];
             vendorHash = "sha256-5qQEaXqG7SUJCNf9WZZZHFCA6deWp4L2xXn75/pnT4c=";
             env.CGO_ENABLED = 0;
             ldflags = [
@@ -57,7 +56,7 @@
               "-w"
               "-X main.version=${version}"
             ];
-            # TLC integration tests require Java and tla2tools.jar; unit tests run without TLC.
+            # Runs unit tests across all packages (./...); TLC tests run when EDDA_TLA2TOOLS is set.
             doCheck = true;
           };
 
