@@ -77,6 +77,16 @@ Before the freeze date (`2027-01-02`), this branch (`exp/eip-0001-distroless-nix
 
 Do not update `ROADMAP.md` or `BACKLOG.md` until the Founder accepts this proposal after the freeze date.
 
+### 5. Evidence from the proof of concept
+
+On `2026-12-26`, the first `nix build .#image` run caught a silent upstream asset change on GitHub.
+On `2026-11-24`, `scripts/tla2tools.txt` pinned `tla2tools.jar` from the TLA+ `v1.8.0` prerelease (`sha256:fdffef24...`).
+On `2026-12-24`, the TLA+ team promoted `v1.8.0` to a stable release and replaced `tla2tools.jar` at the same URL (`sha256:9b36e67c...`).
+
+Because `flake.nix` reads `scripts/tla2tools.txt` directly and Nix checks fixed-output hashes before the build proceeds, Nix stopped the build at once and showed the exact hash mismatch.
+A standard Dockerfile that runs `curl -fsSL` without a hash pin would accept the replaced jar silently.
+This incident confirms the value of one shared pin file (`scripts/tla2tools.txt`) with strict Nix hash verification.
+
 ## Trade-offs and risks
 
 - **CI job containers**: Because the image has no `/bin/sh`, CI platforms that require a shell inside a job container (such as GitHub Actions `container:` or GitLab CI `image:`) cannot use it as a job shell environment. Users run it through `docker run` instead.
