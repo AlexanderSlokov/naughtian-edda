@@ -5,6 +5,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Updated the `tla2tools.jar` `v1.8.0` SHA-256 pin in `scripts/tla2tools.txt` to match the stable TLA+ `v1.8.0` release published on `2026-12-24` (which replaced the earlier prerelease asset).
+- Enforced LF line endings for `*.sh`, `*.tla`, and `*.cfg` files in `.gitattributes` so `scripts/fetch-tla2tools.sh` and golden tests work on Windows and WSL.
+
 ## [0.1.1] - 2026-12-26
 
 ### Added
