@@ -67,7 +67,7 @@
 
             contents = [
               edda
-              pkgs.openjdk21_headless
+              pkgs.temurin-jre-bin-21
               tla2toolsShare
             ];
 

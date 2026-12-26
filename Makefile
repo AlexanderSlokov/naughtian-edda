@@ -1,8 +1,6 @@
 .PHONY: build install test image image-load image-test clean
 
 IMAGE_NAME ?= ghcr.io/alexanderslokov/naughtian-edda
-IMAGE_TAG  ?= dev
-IMAGE      := $(IMAGE_NAME):$(IMAGE_TAG)
 
 # Build edda into bin/.
 build:
@@ -27,9 +25,13 @@ image-load: image
 
 # Run smoke tests against the loaded distroless image.
 image-test:
-	docker run --rm $(IMAGE) version
-	docker run --rm -v "$(CURDIR)/internal/edda/testdata:/work" -w /work $(IMAGE) check canary.hcl
-	! docker run --rm --entrypoint /bin/sh $(IMAGE) 2>/dev/null
+	@TAG=$$(nix eval --raw .#image.imageTag); \
+	IMG="$(IMAGE_NAME):$$TAG"; \
+	echo "Testing $$IMG ..."; \
+	docker run --rm "$$IMG" version && \
+	docker run --rm -v "$(CURDIR)/internal/edda/testdata:/work" -w /work "$$IMG" check canary.hcl && \
+	! docker run --rm --entrypoint /bin/sh "$$IMG" 2>/dev/null && \
+	echo "OK: all distroless image smoke tests passed."
 
 clean:
 	rm -rf bin result
