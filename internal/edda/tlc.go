@@ -16,6 +16,7 @@ import (
 var (
 	distinctStates = regexp.MustCompile(`(\d+) distinct states found`)
 	violated       = regexp.MustCompile(`Invariant (\w+) is violated`)
+	actionCoverage = regexp.MustCompile(`(?m)^<(\w+) line [^>]+>: (\d+):(\d+)$`)
 )
 
 // JarPath gives the location of tla2tools.jar. scripts/fetch-tla2tools.sh uses the same default.
@@ -51,7 +52,7 @@ func Check(s *Spec, jar string, out io.Writer) (bool, error) {
 	}
 
 	cmd := exec.Command("java", "-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC",
-		"-dumpTrace", "json", "trace.json", "-workers", "auto", s.Module)
+		"-coverage", "1", "-dumpTrace", "json", "trace.json", s.Module)
 	cmd.Dir = dir
 	output, runErr := cmd.CombinedOutput()
 	if runErr == nil {
@@ -60,6 +61,7 @@ func Check(s *Spec, jar string, out io.Writer) (bool, error) {
 			n = string(m[1])
 		}
 		fmt.Fprintf(out, "OK: TLC examined %s different states. TLC found no failure.\n", n)
+		s.writeZeroStepWarnings(out, output)
 		return true, nil
 	}
 	var exit *exec.ExitError
@@ -128,6 +130,23 @@ func (s *Spec) writeTrace(out io.Writer, data []byte, tlcOutput string) error {
 		return nil
 	}
 	return fmt.Errorf("TLC found a failure that Edda cannot translate. TLC output:\n%s", tlcOutput)
+}
+
+func (s *Spec) writeZeroStepWarnings(out io.Writer, output []byte) {
+	matches := actionCoverage.FindAllSubmatch(output, -1)
+	if len(matches) == 0 {
+		return
+	}
+	// TLC prints distinct:total. Later coverage reports overwrite earlier ones.
+	counts := make(map[string]string, len(matches))
+	for _, m := range matches {
+		counts[string(m[1])] = string(m[3])
+	}
+	for _, k := range s.Blocks {
+		if k.Kind == "step" && (counts[k.Name] == "" || counts[k.Name] == "0") {
+			fmt.Fprintf(out, "WARNING: step %q (%s:%d) occurred 0 times. Check its when condition and constraint.\n", k.Label, s.File, k.Line)
+		}
+	}
 }
 
 func (s *Spec) block(name string) Block {

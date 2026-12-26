@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	"github.com/AlexanderSlokov/naughtian-edda/internal/edda"
@@ -12,11 +13,19 @@ import (
 	"github.com/hashicorp/hcl/v2/hclparse"
 )
 
+// version can be set at build time with -ldflags "-X main.version=vX.Y.Z".
+var version string
+
 const usage = `usage:
   edda check spec.hcl   do the static checks, run TLC and show the result
-  edda emit spec.hcl    write spec.tla and spec.cfg next to spec.hcl`
+  edda emit spec.hcl    write spec.tla and spec.cfg next to spec.hcl
+  edda version          show the Edda version`
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "version" {
+		fmt.Println("edda", buildVersion(version, debug.ReadBuildInfo))
+		return
+	}
 	if len(os.Args) != 3 || (os.Args[1] != "check" && os.Args[1] != "emit") {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
@@ -50,6 +59,16 @@ func main() {
 	if !ok {
 		os.Exit(1)
 	}
+}
+
+func buildVersion(override string, readInfo func() (*debug.BuildInfo, bool)) string {
+	if override != "" {
+		return override
+	}
+	if info, ok := readInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return "dev"
 }
 
 func fail(err error) {

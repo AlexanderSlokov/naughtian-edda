@@ -18,6 +18,13 @@ func (s *Spec) TLA() string {
 	w("---- MODULE %s ----\n", s.Module)
 	w("\\* Edda translated this module from %s. Do not edit it.\n", s.File)
 	w("EXTENDS Naturals, Sequences\n\n")
+	if len(s.Consts) > 0 {
+		w("\\* %s:%d const\n", s.File, s.ConstLine)
+		for _, c := range s.Consts {
+			w("%s == %s\n", c.Name, c.TLA)
+		}
+		w("\n")
+	}
 	w("VARIABLES %s\n", strings.Join(vars, ", "))
 	w("vars == <<%s>>\n\n", strings.Join(vars, ", "))
 	w("\\* %s:%d state\nInit ==\n", s.File, s.StateLine)
@@ -38,16 +45,21 @@ func (s *Spec) TLA() string {
 		}
 		steps = append(steps, k.Name)
 		w("%s ==\n", k.Name)
+		indent := "    "
+		if k.ForEach != "" {
+			w("    \\E each \\in %s :\n", k.ForEach)
+			indent = "        "
+		}
 		if k.When != "" {
-			w("    /\\ %s\n", k.When)
+			w("%s/\\ %s\n", indent, k.When)
 		}
 		unchanged := slices.Clone(vars)
 		for _, a := range k.After {
-			w("    /\\ %s' = %s\n", a.Name, a.TLA)
+			w("%s/\\ %s' = %s\n", indent, a.Name, a.TLA)
 			unchanged = slices.DeleteFunc(unchanged, func(v string) bool { return v == a.Name })
 		}
 		if len(unchanged) > 0 {
-			w("    /\\ UNCHANGED <<%s>>\n", strings.Join(unchanged, ", "))
+			w("%s/\\ UNCHANGED <<%s>>\n", indent, strings.Join(unchanged, ", "))
 		}
 	}
 
