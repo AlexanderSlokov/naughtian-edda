@@ -56,6 +56,26 @@ FAILURE: "an acknowledged record is durable" (log_bug.hcl:27): acked = 1, log = 
 
 `edda check` runs TLC with its default of one worker thread. Refer to [ADR-0001](docs/explanation/adr/0001-edda-keeps-tlc-behavior.md). One worker examines states in breadth-first order, so TLC always gives the same output and the shortest trace to a failure. With multiple workers (`-workers auto`), TLC does not synchronize breadth-first levels across threads. Thus, TLC can show a longer trace that changes from run to run. Trade-off: one worker uses one CPU core only. For a very large state space, run `edda emit` and start TLC directly with `-workers auto`.
 
+### Container image
+
+Edda provides a distroless OCI image built with Nix. The image contains `edda`, a Java 21 runtime, and the pinned `tla2tools.jar`. It has no `/bin/sh` and runs as non-root user `65532:65532`. Refer to [EIP-0001](docs/explanation/eip/0001-distroless-oci-image.md) for the design.
+
+Build and load the image locally with Nix:
+
+```sh
+make image-load
+```
+
+Run `edda check`, `edda emit`, or `edda version` with Docker (replace `<tag>` with the loaded tag, for example `dev` or `git-<commit>`):
+
+```sh
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/alexanderslokov/naughtian-edda:<tag> check counter.hcl
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work ghcr.io/alexanderslokov/naughtian-edda:<tag> emit counter.hcl
+docker run --rm ghcr.io/alexanderslokov/naughtian-edda:<tag> version
+```
+
+Use `--user "$(id -u):$(id -g)"` when you run `edda emit`, or when the mounted directory does not allow read access for user `65532`.
+
 ## Rules for a correct specification
 
 - Each invariant must be true in all states.
@@ -116,3 +136,6 @@ Edda accepts only these words. Each word has one TLA+ equivalent.
 |---|---|
 | `make build` | Build `edda` into `bin/`. |
 | `make test` | Run the tests. The TLC test runs only if TLC is installed. |
+| `make image` | Build the distroless OCI image archive (`./result`) with Nix. |
+| `make image-load` | Build and load the distroless OCI image into Docker. |
+| `make image-test` | Load the image and run the distroless smoke tests. |
